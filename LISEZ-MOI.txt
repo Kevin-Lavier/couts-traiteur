@@ -31,7 +31,10 @@ Pour ne rien perdre : copiez de temps en temps tout le dossier sur une clé USB.
 Pour changer d'ordinateur : copiez tout le dossier sur le nouvel ordinateur.
 
 EN CAS DE PROBLÈME
-- Si la fenêtre reste blanche : installez « Microsoft Edge WebView2 Runtime »
-  (gratuit, sur le site de Microsoft). Il est déjà présent sur Windows 11.
+- Si la fenêtre du logiciel ne peut pas s'ouvrir sur cet ordinateur, le logiciel s'ouvre
+  automatiquement dans votre navigateur internet (Edge, Chrome…). Tout fonctionne pareil et
+  tout est enregistré dans ce dossier. Fermez simplement l'onglet quand vous avez fini.
+  Pour retrouver la fenêtre normale : installez « Microsoft Edge WebView2 Runtime »
+  (gratuit, sur le site de Microsoft ; déjà présent sur Windows 11).
 - Pour revenir à une ancienne version : fermez le logiciel, copiez un fichier du dossier
   « sauvegardes » à la place de donnees.json et renommez-le « donnees.json ».

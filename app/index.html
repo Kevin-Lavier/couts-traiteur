@@ -295,11 +295,17 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includ
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
 
 render();
-async function boot(){API=window.pywebview&&window.pywebview.api||null;
+const HTTP=/[?&]local=1/.test(location.search);
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'X-Traiteur':'1'},body:b||''}).then(async r=>{const t=await r.text();if(!r.ok)throw new Error(t||r.status);return t});
+const HTTPAPI={load:()=>post('/api/load').then(t=>t||null),save:t=>post('/api/save',t).then(()=>true),
+  export_copy:async t=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='couts-traiteur-copie-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();return 'dans le dossier Téléchargements'},
+  import_copy:()=>new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=()=>{const f=i.files&&i.files[0];f?f.text().then(res):res('')};i.click()})};
+async function boot(){if(mode!=='init')return;mode='loading';API=HTTP?HTTPAPI:(window.pywebview&&window.pywebview.api||null);
+  if(HTTP)setInterval(()=>post('/api/ping').catch(()=>{}),20000);
   if(!API){mode='web';render();return}
   try{const t=await API.load();if(t){const x=JSON.parse(t);if(valid(x)){S=x;sel={pre:S.pre[0]&&S.pre[0].id,rec:S.rec[0]&&S.rec[0].id}}}
     else{dirty=true;await save()}
     mode='app'}catch(e){mode='app';msg='⚠ Impossible de lire les données : '+String(e&&e.message||e)}
   render()}
-if(window.pywebview&&window.pywebview.api)boot();else{addEventListener('pywebviewready',boot);setTimeout(()=>{if(mode==='init')boot()},3000)}
+if(HTTP||(window.pywebview&&window.pywebview.api))boot();else{addEventListener('pywebviewready',boot);setTimeout(boot,3000)}
 }</script></body></html>
