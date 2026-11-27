@@ -1,0 +1,42 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Smoke test (stockage + import pywebview)
+        run: |
+          python -c "import webview, main, tempfile, json; a=main.Api(tempfile.mkdtemp()); a.save(json.dumps({'ing':[],'rec':[],'pre':[]})); assert a.load(); print('ok', webview.__name__)"
+
+      - name: Build with PyInstaller
+        run: >
+          pyinstaller --noconfirm --clean --windowed
+          --name "Couts Traiteur"
+          --icon icon.ico
+          --add-data "app;app"
+          main.py
+
+      - name: Add readme
+        shell: pwsh
+        run: Copy-Item LISEZ-MOI.txt "dist/Couts Traiteur/LISEZ-MOI.txt"
+
+      - name: Upload folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: Couts-Traiteur-Windows
+          path: dist/
+          retention-days: 90
