@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coûts traiteur</title><style id="css">
+/* VOICE: outil de cuisine-bureau, calme et exact, les chiffres d'abord
+   IDEA: la fiche technique / le bon de commande du chef
+   PICTURE: le ticket de coût : grand prix par personne + barre matières / frais / marge
+   COLOUR and TYPE: fond blanc, bande lie-de-vin, accent tomate ; Archivo, chiffres tabulaires
+   LAYOUT: bandeau à onglets, liste à gauche, éditeur à droite avec le ticket en tête */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151214);--ink:light-dark(#1e1a1b,#f2eded);--mut:light-dark(#6d6367,#aaa0a4);--line:light-dark(#e7e1e2,#352d30);--soft:light-dark(#f6f2f2,#1f1a1c);--wine:light-dark(#6b1a29,#43141f);--acc:#e2472c;--fr:#d9a35a;--warn:light-dark(#b3261e,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Segoe UI',Archivo,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+main,.foot{max-width:calc(1240px + 8vw);margin:auto}
+.top{background:var(--wine);color:#fff;padding:20px max(4vw,14px) 0}
+.tin,.tabs{max-width:1240px;margin:auto}
+.tin{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end}
+h1{margin:0;font-size:clamp(28px,3.6vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+.brand p{margin:4px 0 0;opacity:.82}
+.save{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.st{font-size:14px;opacity:.85}.st.warn{opacity:1;font-weight:600}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:18px}
+.tabs a{flex:none;color:#fff;text-decoration:none;padding:12px 18px;border-radius:10px 10px 0 0;font-weight:600;opacity:.82}
+.tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.split{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:32px;align-items:start}
+.list{display:flex;flex-direction:column;gap:6px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:2px}
+@media(max-width:860px){.split{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:320px}}
+.list h3{font-size:13px;color:var(--mut);margin:12px 0 2px;font-weight:600}
+.lh{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.lh .search{flex:1 1 140px}
+.li{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.li:hover{background:var(--soft)}.li.on{border-color:var(--wine);box-shadow:inset 4px 0 0 var(--acc);background:var(--soft)}
+.li:focus-visible{outline:3px solid var(--acc)}
+.li b{font-weight:600}.li span{font-size:13px;color:var(--mut)}.li .lv{color:var(--ink);font-weight:600}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+textarea{resize:vertical}
+input.num{text-align:right}
+.btn{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--soft)}.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.acc:disabled{background:transparent;border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.7);cursor:default}
+.btn.ghost{background:transparent}.btn.danger{color:var(--warn)}
+.x{font:inherit;font-size:22px;line-height:1;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--mut);cursor:pointer;white-space:nowrap}
+.x:hover{background:var(--soft);color:var(--warn)}.x.armed{width:auto;font-size:13px;color:var(--warn);font-weight:600;padding:0 8px}
+.lnk{font:inherit;border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:720px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fld{display:grid;gap:4px}.fld>span{font-size:13px;color:var(--mut);font-weight:500}.w2{grid-column:span 2}.full{margin-top:18px}
+h2{font-size:21px;line-height:1.2;margin:32px 0 10px}.h0{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row select{width:auto;flex:1 1 260px}
+.acts{margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.res{background:var(--wine);color:#fff;border-radius:16px;padding:clamp(18px,2.6vw,30px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:22px 36px;margin:20px 0 6px;align-items:start}
+@media(max-width:760px){.res{grid-template-columns:minmax(0,1fr)}}
+.pp span{font-size:14px;opacity:.85}.pp strong{display:block;font-size:clamp(42px,6vw,58px);line-height:1.05;font-weight:800;white-space:nowrap;margin:4px 0}
+.pp small{font-size:18px;font-weight:600;opacity:.8}.pp em{font-style:normal;font-size:17px;opacity:.9}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;margin:0}
+.kpi dt{font-size:13px;opacity:.82}.kpi dd{margin:0;font-size:22px;font-weight:700;white-space:nowrap}.kpi dd small{font-size:13px;font-weight:500;opacity:.8}.kpi dd.t{font-size:14px;font-weight:500;opacity:.85}
+.bar{grid-column:1/-1;display:flex;height:16px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.14)}
+.bar i,.leg i{display:block}.b1{background:#fff}.b2{background:var(--fr)}.b3{background:var(--acc)}
+.leg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin-top:-12px}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:12px;height:12px;border-radius:3px}
+.neg{grid-column:1/-1;margin:0;font-weight:700;background:#fff;color:#b3261e;padding:8px 12px;border-radius:8px}
+.res.sm .pp strong{font-size:clamp(38px,5vw,50px)}.leg2{font-size:15px;opacity:.88;align-self:center}
+.snap{margin:10px 0 0;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:15px}
+.scroll{overflow-x:auto}
+.t{width:100%;border-collapse:collapse;font-size:15px}.scroll .t{min-width:620px}
+.t th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.t td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tfoot td{font-weight:700;border-bottom:0;padding-top:10px}
+.r{text-align:right}.t th.r{text-align:right}.nw{white-space:nowrap}.mut{color:var(--mut)}
+.t input.num{width:96px;margin-left:auto;display:block}.t select{min-width:120px}
+.ing td:first-child{min-width:200px}
+.ih{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-end;margin-bottom:12px}.ih>div:first-child{flex:1 1 420px;max-width:70ch}.ih .row{margin:0}
+.hint{color:var(--mut);font-size:14px;margin:8px 0 0;max-width:75ch}
+.empty{color:var(--mut);padding:18px 0}
+details.crs{margin-top:32px;border:1px solid var(--line);border-radius:12px;padding:6px 16px 16px}
+details.crs summary{cursor:pointer;font-weight:700;font-size:19px;padding:10px 0}
+.foot{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.foot .row{margin:0}.foot .hint{flex-basis:100%;margin:0}
+@media(max-width:600px){.t{font-size:14px}}
+@media print{.top,.list,.foot,.row,.lh,.x,.acts,.hint{display:none!important}.split{display:block}.band{padding:0}body{font-size:12px}.res{-webkit-print-color-adjust:exact;print-color-adjust:exact}details.crs{border:0}input,select,textarea{border:0;background:none;padding:2px;min-height:0}h2{margin:16px 0 6px}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .35s ease}}
+</style></head><body><div id="root"></div><script type="application/json" id="data">{"ts":0,"ing":[{"id":"i1","n":"Saumon frais (filet)","u":"kg","p":"22,50","r":"90","f":"Poissonnerie","maj":"2026-11-20"},{"id":"i2","n":"Épaule de veau","u":"kg","p":"16,90","r":"85","f":"Boucherie","maj":"2026-11-20"},{"id":"i3","n":"Carottes","u":"kg","p":"1,40","r":"85","f":"Primeur","maj":"2026-11-20"},{"id":"i4","n":"Champignons de Paris","u":"kg","p":"4,50","r":"90","f":"Primeur","maj":"2026-11-20"},{"id":"i5","n":"Oignons grelots","u":"kg","p":"4,20","r":"90","f":"Primeur","maj":"2026-11-20"},{"id":"i6","n":"Crème liquide 35 %","u":"L","p":"4,20","r":"100","f":"Grossiste","maj":"2026-11-20"},{"id":"i7","n":"Fond de veau déshydraté","u":"kg","p":"18","r":"100","f":"Grossiste","maj":"2026-11-20"},{"id":"i8","n":"Beurre doux","u":"kg","p":"9,20","r":"100","f":"Crémerie","maj":"2026-11-20"},{"id":"i9","n":"Riz basmati","u":"kg","p":"2,60","r":"100","f":"Grossiste","maj":"2026-11-20"},{"id":"i10","n":"Citron jaune","u":"pièce","p":"0,35","r":"100","f":"Primeur","maj":"2026-11-20"},{"id":"i11","n":"Aneth (botte)","u":"pièce","p":"1,20","r":"100","f":"Primeur","maj":"2026-11-20"},{"id":"i12","n":"Sucre semoule","u":"kg","p":"1,10","r":"100","f":"Grossiste","maj":"2026-11-20"},{"id":"i13","n":"Mesclun","u":"kg","p":"9","r":"95","f":"Primeur","maj":"2026-11-20"},{"id":"i14","n":"Comté 18 mois","u":"kg","p":"19,50","r":"95","f":"Crémerie","maj":"2026-11-20"},{"id":"i15","n":"Brie de Meaux","u":"kg","p":"13","r":"95","f":"Crémerie","maj":"2026-11-20"},{"id":"i16","n":"Pain de campagne","u":"kg","p":"4,50","r":"100","f":"Boulangerie","maj":"2026-11-20"},{"id":"i17","n":"Pommes Golden","u":"kg","p":"2,20","r":"80","f":"Primeur","maj":"2026-11-20"},{"id":"i18","n":"Farine T55","u":"kg","p":"0,90","r":"100","f":"Grossiste","maj":"2026-11-20"},{"id":"i19","n":"Œufs plein air","u":"pièce","p":"0,28","r":"100","f":"Grossiste","maj":"2026-11-20"},{"id":"i20","n":"Gros sel","u":"kg","p":"0,80","r":"100","f":"Grossiste","maj":"2026-11-20"}],"rec":[{"id":"r1","nom":"Gravlax de saumon, aneth et citron","c":"Entrée","b":"10","l":[{"ing":"i1","q":"800","u":"g"},{"ing":"i12","q":"60","u":"g"},{"ing":"i20","q":"60","u":"g"},{"ing":"i11","q":"2","u":"pièce"},{"ing":"i10","q":"3","u":"pièce"},{"ing":"i13","q":"200","u":"g"}],"note":"Saler 36 h au frais, rincer, trancher fin."},{"id":"r2","nom":"Blanquette de veau à l'ancienne, riz basmati","c":"Plat","b":"10","l":[{"ing":"i2","q":"1,8","u":"kg"},{"ing":"i3","q":"800","u":"g"},{"ing":"i4","q":"500","u":"g"},{"ing":"i5","q":"300","u":"g"},{"ing":"i6","q":"50","u":"cl"},{"ing":"i7","q":"50","u":"g"},{"ing":"i8","q":"80","u":"g"},{"ing":"i10","q":"1","u":"pièce"},{"ing":"i9","q":"700","u":"g"}],"note":""},{"id":"r3","nom":"Duo comté et brie, mesclun","c":"Fromage","b":"10","l":[{"ing":"i14","q":"400","u":"g"},{"ing":"i15","q":"400","u":"g"},{"ing":"i13","q":"300","u":"g"},{"ing":"i16","q":"500","u":"g"}],"note":""},{"id":"r4","nom":"Tarte fine aux pommes","c":"Dessert","b":"10","l":[{"ing":"i17","q":"1,5","u":"kg"},{"ing":"i18","q":"250","u":"g"},{"ing":"i8","q":"150","u":"g"},{"ing":"i12","q":"150","u":"g"},{"ing":"i19","q":"2","u":"pièce"}],"note":""}],"pre":[{"id":"p1","nom":"Mariage Martin — dîner","cli":"Famille Martin","d":"2026-12-12","n":"50","p":[{"rec":"r1","por":""},{"rec":"r2","por":""},{"rec":"r3","por":""},{"rec":"r4","por":""}],"fr":[{"l":"Main d'œuvre (2 cuisiniers × 8 h)","v":"400","m":"tot"},{"l":"Transport et livraison","v":"60","m":"tot"},{"l":"Emballages et consommables","v":"0,80","m":"pers"}],"mode":"marge","m":"35","k":"3","tva":"10","note":""},{"id":"p2","nom":"Cocktail d'anniversaire","cli":"M. Bernard","d":"2026-11-08","n":"30","p":[{"rec":"r1","por":""},{"rec":"r4","por":""}],"fr":[{"l":"Main d'œuvre","v":"150","m":"tot"}],"mode":"coef","m":"30","k":"3,2","tva":"10","note":""}]}</script><script id="app">{
+const $=s=>document.querySelector(s);
+const root=$('#root');
+let S;try{S=JSON.parse($('#data').textContent)}catch(e){S={ts:0,ing:[],rec:[],pre:[]}}
+let API=null,mode='init',dirty=false,saving=false,saveT=0,msg='',arm='',armT=0,crsOpen=true,focusId='';
+const UI=(()=>{try{return JSON.parse(sessionStorage.getItem('ui'))||{}}catch(e){return {}}})();
+const TABS=['prestations','recettes','ingredients'];
+let tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):(UI.tab||'prestations');
+let sel={pre:UI.pre||(S.pre[0]&&S.pre[0].id),rec:UI.rec||(S.rec[0]&&S.rec[0].id)};
+const q={pre:'',rec:'',ing:''};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:0};
+const eur=v=>(isFinite(v)?v:0).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const pct=v=>isFinite(v)?(v*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %':'—';
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>new Date().toISOString().slice(0,10);
+const fdate=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
+const UN={kg:{g:.001,kg:1},L:{ml:.001,cl:.01,L:1},'pièce':{'pièce':1}};
+const DEFU={kg:'g',L:'cl','pièce':'pièce'};
+const CATS=['Entrée','Plat','Accompagnement','Fromage','Dessert','Boisson','Autre'];
+const ING=id=>S.ing.find(x=>x.id===id),REC=id=>S.rec.find(x=>x.id===id),PRE=id=>S.pre.find(x=>x.id===id);
+
+function lineQ(l){const i=ING(l.ing);if(!i)return null;const f=UN[i.u]&&UN[i.u][l.u];if(f==null)return null;const r=n(i.r)||100;return {i,brut:n(l.q)*f/(r/100)}}
+function lineCost(l){const x=lineQ(l);return x?x.brut*n(x.i.p):0}
+function recCost(r){const t=r.l.reduce((s,l)=>s+lineCost(l),0);return {t,pp:t/(n(r.b)||1)}}
+const porOf=(x,N)=>x.por===''||x.por==null?N:n(x.por);
+function calc(p){
+  const N=n(p.n),d=N||1;
+  const plats=p.p.map(x=>{const r=REC(x.rec),por=porOf(x,N),pp=r?recCost(r).pp:0;return {r,por,pp,t:pp*por}});
+  const achat=plats.reduce((s,x)=>s+x.t,0);
+  const frais=p.fr.reduce((s,f)=>s+(f.m==='pers'?n(f.v)*N:n(f.v)),0);
+  const rev=achat+frais;
+  const ht=p.mode==='coef'?achat*n(p.k):rev*(1+n(p.m)/100);
+  const ttc=ht*(1+n(p.tva)/100);
+  return {N,plats,achat,frais,rev,ht,ttc,marge:ht-rev,pp:{achat:achat/d,rev:rev/d,ht:ht/d,ttc:ttc/d,marge:(ht-rev)/d}};
+}
+function courses(p){const N=n(p.n),m={};p.p.forEach(x=>{const r=REC(x.rec);if(!r)return;const k=porOf(x,N)/(n(r.b)||1);r.l.forEach(l=>{const z=lineQ(l);if(!z)return;const e=m[z.i.id]||(m[z.i.id]={i:z.i,q:0});e.q+=z.brut*k})});return Object.values(m).sort((a,b)=>a.i.n.localeCompare(b.i.n))}
+const nf=(v,d)=>v.toLocaleString('fr-FR',{maximumFractionDigits:d});
+const fq=(v,u)=>u==='pièce'?(c=>c+' pièce'+(c>1?'s':''))(Math.ceil(v-1e-9)):u==='kg'&&v<1?nf(Math.ceil(v*1000),0)+' g':u==='L'&&v<1?nf(Math.ceil(v*100),0)+' cl':nf(v,2)+' '+u;
+
+const fld=(l,c,cls)=>`<label class="fld ${cls||''}"><span>${l}</span>${c}</label>`;
+const att=(o,id,i,f)=>`id="${o}-${id}-${i}-${f}" data-o="${o}" data-id="${id}"${i!==''?` data-i="${i}"`:''} data-f="${f}"`;
+const inp=(o,id,i,f,v,num,ph)=>`<input ${att(o,id,i,f)} value="${esc(v)}"${num?' inputmode="decimal" class="num"':''}${ph!=null?` placeholder="${esc(ph)}"`:''}>`;
+const sel_=(o,id,i,f,v,opts)=>`<select ${att(o,id,i,f)}>${opts.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const delBtn=(a,id)=>`<button class="btn danger" data-act="${a}" data-id="${id}">${arm===a+id?'Confirmer la suppression':'Supprimer'}</button>`;
+const xBtn=(a,id,i,lab)=>`<button class="x${arm===a+id+(i??'')?' armed':''}" data-act="${a}" data-id="${id}"${i!=null?` data-i="${i}"`:''} aria-label="${lab}">${arm===a+id+(i??'')?'Confirmer ?':'×'}</button>`;
+
+function head(){
+  const st=msg?msg:saving||dirty?'Enregistrement…':mode==='app'?'✓ Enregistré automatiquement':mode==='web'?'Mode test (navigateur) : rien n’est enregistré sur le disque':'';
+  return `<header class="top"><div class="tin"><div class="brand"><h1>Carnet de coûts traiteur</h1><p>Prix d'achat, de revient et de vente — par prestation et par personne</p></div>
+  <div class="save"><span class="st ${dirty?'warn':''}" aria-live="polite">${esc(st)}</span></div></div>
+  <nav class="tabs">${[['prestations','Prestations et menus'],['recettes','Recettes'],['ingredients','Ingrédients']].map(([k,l])=>`<a href="#${k}" class="${tab===k?'on':''}">${l}</a>`).join('')}</nav></header>`;
+}
+
+function vPre(){
+  const qq=q.pre.toLowerCase();
+  const list=S.pre.filter(p=>((p.nom||'')+' '+(p.cli||'')).toLowerCase().includes(qq)).sort((a,b)=>(b.d||'').localeCompare(a.d||''));
+  const p=PRE(sel.pre)||S.pre[0];
+  return `<div class="split"><aside class="list"><div class="lh"><input id="q-pre" class="search" data-q="pre" placeholder="Rechercher" value="${esc(q.pre)}" aria-label="Rechercher une prestation"><button class="btn" data-act="newPre">+ Nouvelle</button></div>
+  ${list.length?list.map(x=>{const ht=x.snap?x.snap.ht:calc(x).ht;return `<button class="li ${p&&x.id===p.id?'on':''}" data-act="selPre" data-id="${x.id}"><b>${esc(x.nom||'Sans nom')}</b><span>${esc(fdate(x.d))}${x.cli?' · '+esc(x.cli):''} · ${nf(n(x.n),0)} pers.</span><span class="lv">${eur(ht)} HT${x.snap?' · figé':''}</span></button>`}).join(''):'<p class="empty">Aucune prestation.</p>'}
+  </aside><section>${p?ePre(p):'<p class="empty">Créez votre première prestation avec « + Nouvelle ».</p>'}</section></div>`;
+}
+
+function ePre(p){
+  const c=calc(p),id=p.id,w=v=>Math.max(0,Math.min(100,c.ht>0?v/c.ht*100:0)).toFixed(1)+'%';
+  const opts=CATS.map(cat=>{const rs=S.rec.filter(r=>r.c===cat);return rs.length?`<optgroup label="${cat}">${rs.map(r=>`<option value="${r.id}">${esc(r.nom)} — ${eur(recCost(r).pp)} / pers.</option>`).join('')}</optgroup>`:''}).join('');
+  const others=S.pre.filter(x=>x.id!==id&&x.p.length);
+  const cs=courses(p);
+  const snap=p.snap?`<div class="snap"><b>Devis figé le ${esc(fdate(p.snap.date))}</b> : ${eur(p.snap.ht)} HT pour ${nf(p.snap.n,0)} pers. (${eur(p.snap.ht/(p.snap.n||1))} / pers.), prix de revient ${eur(p.snap.rev)}. ${Math.abs(c.ht-p.snap.ht)>0.5?`Aux prix d'aujourd'hui : ${eur(c.ht)} HT (${c.ht>p.snap.ht?'+':''}${eur(c.ht-p.snap.ht)}).`:`Identique aux prix d'aujourd'hui.`} <button class="lnk" data-act="unsnap" data-id="${id}">Défiger</button></div>`:'';
+  return `<div class="ed">
+  <div class="grid4">${fld('Nom de la prestation',inp('pre',id,'','nom',p.nom),'w2')}${fld('Client',inp('pre',id,'','cli',p.cli))}${fld('Date',`<input type="date" ${att('pre',id,'','d')} value="${esc(p.d)}">`)}${fld('Nombre de personnes',inp('pre',id,'','n',p.n,1))}</div>
+  <div class="res">
+    <div class="pp"><span>Prix de vente par personne</span><strong>${eur(c.pp.ht)} <small>HT</small></strong><em>${eur(c.pp.ttc)} TTC · total ${eur(c.ttc)} TTC</em></div>
+    <dl class="kpi">
+      <div><dt>Prix d'achat (matières)</dt><dd>${eur(c.pp.achat)} <small>/ pers.</small></dd><dd class="t">${eur(c.achat)} au total</dd></div>
+      <div><dt>Prix de revient</dt><dd>${eur(c.pp.rev)} <small>/ pers.</small></dd><dd class="t">${eur(c.rev)} au total</dd></div>
+      <div><dt>Prix de vente HT</dt><dd>${eur(c.pp.ht)} <small>/ pers.</small></dd><dd class="t">${eur(c.ht)} au total</dd></div>
+      <div><dt>Marge nette</dt><dd>${eur(c.pp.marge)} <small>/ pers.</small></dd><dd class="t">${eur(c.marge)} au total</dd></div>
+    </dl>
+    <div class="bar" role="img" aria-label="Répartition du prix de vente HT"><i class="b1" style="width:${w(c.achat)}"></i><i class="b2" style="width:${w(c.frais)}"></i><i class="b3" style="width:${w(c.marge)}"></i></div>
+    <div class="leg"><span><i class="b1"></i>Matières ${pct(c.achat/c.ht)}</span><span><i class="b2"></i>Frais ${pct(c.frais/c.ht)}</span><span><i class="b3"></i>Marge ${pct(c.marge/c.ht)}</span></div>
+    ${c.marge<0?'<p class="neg">Attention : ce prix de vente ne couvre pas le prix de revient.</p>':''}
+  </div>${snap}
+  <h2>Composition du menu</h2>
+  <div class="scroll"><table class="t"><thead><tr><th>Plat</th><th>Catégorie</th><th class="r">Coût / pers.</th><th class="r">Portions</th><th class="r">Total matières</th><th></th></tr></thead><tbody>
+  ${c.plats.map((x,i)=>`<tr><td>${x.r?`<button class="lnk" data-act="goRec" data-id="${x.r.id}">${esc(x.r.nom)}</button>`:'<i>Recette supprimée</i>'}</td><td>${esc(x.r?x.r.c:'')}</td><td class="r nw">${eur(x.pp)}</td><td class="r">${inp('prel',id,i,'por',p.p[i].por,1,nf(c.N,0))}</td><td class="r nw">${eur(x.t)}</td><td>${xBtn('delPlat',id,i,'Retirer ce plat')}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Ajoutez des plats depuis vos recettes.</td></tr>'}
+  </tbody><tfoot><tr><td colspan="4">Prix d'achat total</td><td class="r nw">${eur(c.achat)}</td><td></td></tr></tfoot></table></div>
+  <p class="hint">Portions vide = tous les invités. Indiquez un nombre si seuls certains prennent ce plat (menu enfant, option…).</p>
+  <div class="row"><select id="add-${id}" data-actc="addPlat" data-id="${id}" aria-label="Ajouter un plat"><option value="">+ Ajouter un plat…</option>${opts}</select>
+  ${others.length?`<select id="imp-${id}" data-actc="impPre" data-id="${id}" aria-label="Reprendre des plats"><option value="">Reprendre les plats d'une autre prestation…</option>${others.map(x=>`<option value="${x.id}">${esc(x.nom)} (${x.p.length} plats)</option>`).join('')}</select>`:''}</div>
+  <h2>Frais</h2>
+  <div class="scroll"><table class="t"><thead><tr><th>Poste</th><th class="r">Montant</th><th>Compté</th><th class="r">Total</th><th></th></tr></thead><tbody>
+  ${p.fr.map((f,i)=>`<tr><td>${inp('fr',id,i,'l',f.l,0,"Ex. main d'œuvre, location de vaisselle")}</td><td class="r">${inp('fr',id,i,'v',f.v,1,'0')}</td><td>${sel_('fr',id,i,'m',f.m,[['tot','€ au total'],['pers','€ par personne']])}</td><td class="r nw">${eur(f.m==='pers'?n(f.v)*c.N:n(f.v))}</td><td>${xBtn('delFr',id,i,'Retirer ce frais')}</td></tr>`).join('')}
+  </tbody><tfoot><tr><td colspan="3">Total frais</td><td class="r nw">${eur(c.frais)}</td><td></td></tr></tfoot></table></div>
+  <div class="row"><button class="btn" data-act="addFr" data-id="${id}">+ Ajouter un frais</button></div>
+  <h2>Prix de vente</h2>
+  <div class="grid4">${fld('Méthode',sel_('pre',id,'','mode',p.mode,[['marge','Marge sur le prix de revient'],['coef','Coefficient sur les matières']]),'w2')}${p.mode==='coef'?fld('Coefficient (×)',inp('pre',id,'','k',p.k,1)):fld('Marge (%)',inp('pre',id,'','m',p.m,1))}${fld('TVA (%)',inp('pre',id,'','tva',p.tva,1))}</div>
+  <p class="hint">${p.mode==='coef'?'Prix de vente HT = prix d’achat des matières × coefficient. Les frais ne sont pas ajoutés : le coefficient doit les couvrir (vérifiez la marge nette ci-dessus).':'Prix de vente HT = prix de revient × (1 + marge).'} Le taux de TVA dépend du type de prestation : à confirmer avec votre comptable.</p>
+  <details class="crs"${crsOpen?' open':''}><summary>Liste de courses pour ${nf(c.N,0)} personnes</summary>
+  <p class="hint">Quantités brutes à acheter, pertes incluses.</p>
+  <div class="scroll"><table class="t"><thead><tr><th>Ingrédient</th><th class="r">À acheter</th><th class="r">Prix HT</th><th class="r">Coût</th><th>Fournisseur</th></tr></thead><tbody>
+  ${cs.map(x=>`<tr><td>${esc(x.i.n)}</td><td class="r nw">${esc(fq(x.q,x.i.u))}</td><td class="r nw">${eur(n(x.i.p))} / ${esc(x.i.u)}</td><td class="r nw">${eur(x.q*n(x.i.p))}</td><td>${esc(x.i.f)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Rien à acheter pour l’instant.</td></tr>'}
+  </tbody></table></div><div class="row"><button class="btn ghost" data-act="copyCourses" data-id="${id}">Copier la liste</button></div></details>
+  ${fld('Notes (allergies, demandes du client, fournisseurs…)',`<textarea ${att('pre',id,'','note')} rows="3">${esc(p.note)}</textarea>`,'full')}
+  <div class="row acts"><button class="btn" data-act="print">Imprimer</button><button class="btn" data-act="dupPre" data-id="${id}">Dupliquer pour un nouveau devis</button>${p.snap?'':`<button class="btn" data-act="snapPre" data-id="${id}">Figer les prix (archiver le devis)</button>`}${delBtn('delPre',id)}</div>
+  </div>`;
+}
+
+function vRec(){
+  const qq=q.rec.toLowerCase(),r=REC(sel.rec)||S.rec[0];
+  const g=CATS.map(cat=>{const rs=S.rec.filter(x=>x.c===cat&&(x.nom||'').toLowerCase().includes(qq));return rs.length?`<h3>${cat}</h3>`+rs.map(x=>`<button class="li ${r&&x.id===r.id?'on':''}" data-act="selRec" data-id="${x.id}"><b>${esc(x.nom||'Sans nom')}</b><span class="lv">${eur(recCost(x).pp)} / pers.</span></button>`).join(''):''}).join('');
+  return `<div class="split"><aside class="list"><div class="lh"><input id="q-rec" class="search" data-q="rec" placeholder="Rechercher" value="${esc(q.rec)}" aria-label="Rechercher une recette"><button class="btn" data-act="newRec">+ Nouvelle</button></div>${g||'<p class="empty">Aucune recette.</p>'}</aside><section>${r?eRec(r):'<p class="empty">Créez votre première recette.</p>'}</section></div>`;
+}
+
+function eRec(r){
+  const c=recCost(r),id=r.id,used=S.pre.filter(p=>p.p.some(x=>x.rec===id));
+  const io=[['','Choisir un ingrédient…'],...S.ing.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(i=>[i.id,i.n||'(sans nom)'])];
+  return `<div class="ed">
+  <div class="grid4">${fld('Nom de la recette',inp('rec',id,'','nom',r.nom),'w2')}${fld('Catégorie',sel_('rec',id,'','c',r.c,CATS.map(x=>[x,x])))}${fld('Recette pour (personnes)',inp('rec',id,'','b',r.b,1))}</div>
+  <div class="res sm"><div class="pp"><span>Coût matières par personne</span><strong>${eur(c.pp)}</strong><em>${eur(c.t)} pour ${nf(n(r.b),0)} pers.</em></div>
+  <p class="leg2">Saisissez les quantités pour ${nf(n(r.b),0)} personnes. Les pertes (épluchage, parage) sont comptées par le rendement de chaque ingrédient.</p></div>
+  <h2>Ingrédients de la recette</h2>
+  <div class="scroll"><table class="t"><thead><tr><th>Ingrédient</th><th class="r">Quantité</th><th>Unité</th><th class="r">Prix d'achat</th><th class="r">Coût</th><th></th></tr></thead><tbody>
+  ${r.l.map((l,i)=>{const g=ING(l.ing);return `<tr><td>${sel_('recl',id,i,'ing',l.ing,io)}</td><td class="r">${inp('recl',id,i,'q',l.q,1,'0')}</td><td>${g?sel_('recl',id,i,'u',l.u,Object.keys(UN[g.u]||{}).map(u=>[u,u])):'—'}</td><td class="r nw">${g?eur(n(g.p))+' / '+esc(g.u):''}</td><td class="r nw">${eur(lineCost(l))}</td><td>${xBtn('delL',id,i,'Retirer cette ligne')}</td></tr>`}).join('')}
+  </tbody><tfoot><tr><td colspan="4">Total</td><td class="r nw">${eur(c.t)}</td><td></td></tr></tfoot></table></div>
+  <div class="row"><button class="btn" data-act="addL" data-id="${id}">+ Ajouter un ingrédient</button><button class="btn ghost" data-act="goIng">Gérer les ingrédients et leurs prix</button></div>
+  ${fld('Notes / procédé',`<textarea ${att('rec',id,'','note')} rows="3">${esc(r.note)}</textarea>`,'full')}
+  <p class="hint">${used.length?'Utilisée dans : '+used.map(p=>esc(p.nom)).join(', '):'Utilisée dans aucune prestation pour l’instant.'}</p>
+  <div class="row acts"><button class="btn" data-act="dupRec" data-id="${id}">Dupliquer (variante)</button>${delBtn('delRec',id)}</div></div>`;
+}
+
+function vIng(){
+  const qq=q.ing.toLowerCase(),list=S.ing.filter(i=>((i.n||'')+' '+(i.f||'')).toLowerCase().includes(qq)).sort((a,b)=>a.id===focusId?-1:b.id===focusId?1:(a.n||'').localeCompare(b.n||''));
+  return `<div class="ih"><div><h2 class="h0">Ingrédients et prix d'achat</h2><p class="hint">Prix HT au kilo, au litre ou à la pièce. Exemple : un sac de 5 kg payé 12 € → 2,40 €/kg. Le rendement compte les pertes : un saumon paré à 90 % coûte plus cher au kilo utile. Changer un prix met à jour toutes les recettes et prestations non figées.</p></div>
+  <div class="row"><input id="q-ing" class="search" data-q="ing" placeholder="Rechercher" value="${esc(q.ing)}" aria-label="Rechercher un ingrédient"><button class="btn" data-act="newIng">+ Ajouter</button></div></div>
+  <div class="scroll"><table class="t ing"><thead><tr><th>Ingrédient</th><th>Acheté au</th><th class="r">Prix HT</th><th class="r">Rendement %</th><th>Fournisseur</th><th>Prix mis à jour</th><th class="r">Recettes</th><th></th></tr></thead><tbody>
+  ${list.map(i=>{const u=S.rec.filter(r=>r.l.some(l=>l.ing===i.id)).length;return `<tr><td>${inp('ing',i.id,'','n',i.n,0,'Nom')}</td><td>${sel_('ing',i.id,'','u',i.u,[['kg','kg'],['L','litre'],['pièce','pièce']])}</td><td class="r">${inp('ing',i.id,'','p',i.p,1,'0,00')}</td><td class="r">${inp('ing',i.id,'','r',i.r,1,'100')}</td><td>${inp('ing',i.id,'','f',i.f)}</td><td class="nw mut">${esc(fdate(i.maj))}</td><td class="r">${u}</td><td>${xBtn('delIng',i.id,null,'Supprimer cet ingrédient')}</td></tr>`}).join('')}
+  </tbody></table></div>${list.length?'':'<p class="empty">Aucun ingrédient trouvé.</p>'}`;
+}
+
+function foot(){return `<footer class="band foot"><div><b>Sauvegarde</b> — tout est enregistré automatiquement dans le dossier du logiciel (fichier donnees.json, avec des copies de secours dans « sauvegardes »). Vous pouvez aussi faire une copie ailleurs, par exemple sur une clé USB.</div><div class="row"><button class="btn ghost" data-act="export">Exporter une copie…</button><button class="btn ghost" data-act="import">Importer une copie…</button></div><p class="hint">Les prix et recettes de départ sont des exemples : remplacez-les par les vôtres.</p></footer>`}
+
+function render(){
+  const a=document.activeElement,fid=a&&a.id;let s=null,e=null;try{s=a.selectionStart;e=a.selectionEnd}catch(_){}
+  root.innerHTML=head()+'<main class="band">'+(tab==='prestations'?vPre():tab==='recettes'?vRec():vIng())+'</main>'+foot();
+  const el=fid&&document.getElementById(fid);
+  if(el){el.focus({preventScroll:true});try{if(s!=null)el.setSelectionRange(s,e)}catch(_){}}
+}
+function touch(){dirty=true;msg='';render();clearTimeout(saveT);saveT=setTimeout(save,400)}
+function flash(m){msg=m;render();setTimeout(()=>{if(msg===m){msg='';render()}},3500)}
+function armIt(k){arm=k;render();clearTimeout(armT);armT=setTimeout(()=>{arm='';render()},4000)}
+function obj(d){const P=PRE(d.id),R=REC(d.id);switch(d.o){case 'ing':return ING(d.id);case 'rec':return R;case 'recl':return R&&R.l[+d.i];case 'pre':return P;case 'prel':return P&&P.p[+d.i];case 'fr':return P&&P.fr[+d.i]}}
+function setF(t){const d=t.dataset,o=obj(d);if(!o)return;const old=o[d.f];o[d.f]=t.value;
+  if(d.o==='ing'&&d.f==='p'&&old!==t.value)o.maj=today();
+  if(d.o==='ing'&&d.f==='u')S.rec.forEach(r=>r.l.forEach(l=>{if(l.ing===o.id)l.u=DEFU[o.u]}));
+  if(d.o==='recl'&&d.f==='ing'){const i=ING(t.value);o.u=i?DEFU[i.u]:''}
+  touch()}
+const clone=x=>JSON.parse(JSON.stringify(x));
+
+root.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.q){q[t.dataset.q]=t.value;render();return}
+  if(t.dataset.f&&t.tagName!=='SELECT'&&t.type!=='date')setF(t)});
+root.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.actc&&t.value){const p=PRE(d.id);if(!p)return;
+    if(d.actc==='addPlat')p.p.push({rec:t.value,por:''});
+    else{const o=PRE(t.value);if(o)o.p.forEach(x=>{if(!p.p.some(y=>y.rec===x.rec))p.p.push(clone(x))})}
+    touch();return}
+  if(d.f&&(t.tagName==='SELECT'||t.type==='date'))setF(t)});
+root.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('crs'))crsOpen=e.target.open},true);
+
+root.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset,a=d.act,id=d.id,i=d.i!=null?+d.i:null;
+  const P=PRE(id),R=REC(id);
+  switch(a){
+  case 'save':save();break;
+  case 'selPre':sel.pre=id;render();scrollTo({top:0});break;
+  case 'selRec':sel.rec=id;render();scrollTo({top:0});break;
+  case 'newPre':{const p={id:uid('p'),nom:'Nouvelle prestation',cli:'',d:today(),n:'50',p:[],fr:[{l:"Main d'œuvre",v:'',m:'tot'}],mode:'marge',m:'30',k:'3',tva:'10',note:''};S.pre.push(p);sel.pre=p.id;q.pre='';touch();break}
+  case 'dupPre':{const p=clone(P);p.id=uid('p');p.nom=P.nom+' (copie)';p.d=today();delete p.snap;S.pre.push(p);sel.pre=p.id;touch();scrollTo({top:0});break}
+  case 'snapPre':{const c=calc(P);P.snap={date:today(),n:c.N,achat:c.achat,rev:c.rev,ht:c.ht,ttc:c.ttc,plats:c.plats.map(x=>({nom:x.r?x.r.nom:'?',pp:x.pp,por:x.por}))};touch();break}
+  case 'unsnap':delete P.snap;touch();break;
+  case 'delPre':if(arm!==a+id){armIt(a+id);return}arm='';S.pre=S.pre.filter(x=>x.id!==id);sel.pre=S.pre[0]&&S.pre[0].id;touch();break;
+  case 'delPlat':if(arm!==a+id+i){armIt(a+id+i);return}arm='';P.p.splice(i,1);touch();break;
+  case 'addFr':P.fr.push({l:'',v:'',m:'tot'});touch();break;
+  case 'delFr':if(arm!==a+id+i){armIt(a+id+i);return}arm='';P.fr.splice(i,1);touch();break;
+  case 'copyCourses':{const t=courses(P).map(x=>`${x.i.n} : ${fq(x.q,x.i.u)}${x.i.f?' ('+x.i.f+')':''}`).join('\n');
+    navigator.clipboard.writeText(`${P.nom} — ${n(P.n)} personnes\n${t}`).then(()=>flash('Liste de courses copiée')).catch(()=>flash('Copie refusée par le navigateur'));break}
+  case 'goRec':sel.rec=id;location.hash='recettes';break;
+  case 'goIng':location.hash='ingredients';break;
+  case 'newRec':{const r={id:uid('r'),nom:'Nouvelle recette',c:'Plat',b:'10',l:[{ing:'',q:'',u:''}],note:''};S.rec.push(r);sel.rec=r.id;q.rec='';touch();break}
+  case 'dupRec':{const r=clone(R);r.id=uid('r');r.nom=R.nom+' (variante)';S.rec.push(r);sel.rec=r.id;touch();scrollTo({top:0});break}
+  case 'delRec':{const u=S.pre.filter(p=>p.p.some(x=>x.rec===id));if(u.length){flash('Impossible : recette utilisée dans '+u.map(p=>p.nom).join(', '));return}
+    if(arm!==a+id){armIt(a+id);return}arm='';S.rec=S.rec.filter(x=>x.id!==id);sel.rec=S.rec[0]&&S.rec[0].id;touch();break}
+  case 'addL':R.l.push({ing:'',q:'',u:''});touch();break;
+  case 'delL':if(arm!==a+id+i){armIt(a+id+i);return}arm='';R.l.splice(i,1);touch();break;
+  case 'newIng':{const g={id:uid('i'),n:'',u:'kg',p:'',r:'100',f:'',maj:today()};S.ing.push(g);q.ing='';focusId=g.id;touch();const el=document.getElementById(`ing-${g.id}--n`);if(el)el.focus();break}
+  case 'delIng':{const u=S.rec.filter(r=>r.l.some(l=>l.ing===id));if(u.length){flash('Impossible : utilisé dans '+u.map(r=>r.nom).join(', '));return}
+    if(arm!==a+id){armIt(a+id);return}arm='';S.ing=S.ing.filter(x=>x.id!==id);touch();break}
+  case 'export':exportData();break;
+  case 'import':importData();break;
+  case 'print':window.print();break;
+  }});
+
+async function save(){clearTimeout(saveT);if(!dirty||saving)return;if(!API){dirty=false;render();return}
+  saving=true;S.ts=Date.now();const snap=JSON.stringify(S);dirty=false;render();
+  try{const r=await API.save(snap);if(r!==true)throw r;msg=''}
+  catch(err){dirty=true;msg='⚠ Échec de l’enregistrement : '+String(err&&err.message||err||'erreur')}
+  saving=false;render();if(dirty&&!msg)save()}
+function valid(x){return x&&Array.isArray(x.ing)&&Array.isArray(x.rec)&&Array.isArray(x.pre)}
+async function exportData(){if(!API){flash('Disponible dans le logiciel uniquement');return}
+  try{const r=await API.export_copy(JSON.stringify(S,null,1));if(r)flash('Copie enregistrée : '+r)}catch(e){flash('Export impossible')}}
+async function importData(){if(!API){flash('Disponible dans le logiciel uniquement');return}
+  try{const t=await API.import_copy();if(!t)return;const x=JSON.parse(t);if(!valid(x))throw 0;
+    S=x;sel={pre:S.pre[0]&&S.pre[0].id,rec:S.rec[0]&&S.rec[0].id};touch();flash('Copie importée')}catch(e){flash('Fichier non reconnu')}}
+
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)){tab=h;focusId='';render();scrollTo({top:0})}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save()}});
+
+render();
+async function boot(){API=window.pywebview&&window.pywebview.api||null;
+  if(!API){mode='web';render();return}
+  try{const t=await API.load();if(t){const x=JSON.parse(t);if(valid(x)){S=x;sel={pre:S.pre[0]&&S.pre[0].id,rec:S.rec[0]&&S.rec[0].id}}}
+    else{dirty=true;await save()}
+    mode='app'}catch(e){mode='app';msg='⚠ Impossible de lire les données : '+String(e&&e.message||e)}
+  render()}
+if(window.pywebview&&window.pywebview.api)boot();else{addEventListener('pywebviewready',boot);setTimeout(()=>{if(mode==='init')boot()},3000)}
+}</script></body></html>

@@ -1,0 +1,37 @@
+COÛTS TRAITEUR — mode d'emploi rapide
+=====================================
+
+INSTALLER
+1. Mettez le dossier « Couts Traiteur » où vous voulez, par exemple sur le Bureau.
+2. Ouvrez-le et double-cliquez sur « Couts Traiteur.exe ».
+   Astuce : clic droit sur « Couts Traiteur.exe » > Envoyer vers > Bureau (créer un raccourci).
+
+LA PREMIÈRE FOIS
+Windows peut afficher « Windows a protégé votre ordinateur ».
+C'est normal pour un petit logiciel fait sur mesure (il n'est pas « signé ») :
+cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ».
+Ce message n'apparaît qu'une fois.
+
+UTILISER
+- Onglet « Ingrédients » : vos produits et leur prix d'achat HT au kg, au litre ou à la pièce.
+  Rendement : la part vraiment utilisée (si vous jetez 10 % en épluchant, mettez 90).
+- Onglet « Recettes » : vos plats, avec les quantités pour un nombre de personnes donné.
+- Onglet « Prestations et menus » : le nombre de personnes, les plats, les frais, la marge.
+  Vous obtenez le prix d'achat, le prix de revient et le prix de vente, par personne et au total,
+  ainsi que la liste de courses.
+- « Dupliquer » une prestation pour faire un nouveau devis à partir d'un ancien.
+- « Figer les prix » pour garder les montants du jour dans l'historique.
+- « Imprimer » pour imprimer la prestation et sa liste de courses.
+
+VOS DONNÉES
+Tout est enregistré AUTOMATIQUEMENT, à chaque modification, dans ce dossier :
+- donnees.json : toutes vos données (ne pas supprimer !)
+- sauvegardes : une copie de secours par jour
+Pour ne rien perdre : copiez de temps en temps tout le dossier sur une clé USB.
+Pour changer d'ordinateur : copiez tout le dossier sur le nouvel ordinateur.
+
+EN CAS DE PROBLÈME
+- Si la fenêtre reste blanche : installez « Microsoft Edge WebView2 Runtime »
+  (gratuit, sur le site de Microsoft). Il est déjà présent sur Windows 11.
+- Pour revenir à une ancienne version : fermez le logiciel, copiez un fichier du dossier
+  « sauvegardes » à la place de donnees.json et renommez-le « donnees.json ».
